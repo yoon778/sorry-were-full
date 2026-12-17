@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>만석입니다!</title>
+    <style>
+      /* The game fills the window at 16:9 and the page never scrolls, so Space and the arrow keys only reach the game. */
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #1a130e; }
+      #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+      #unity-canvas { display: block; outline: none; background: #261c14; }
+      #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 18px; color: #f4e6c8; font: 700 22px/1.2 "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; pointer-events: none; }
+      #bar { width: min(320px, 60vw); height: 10px; background: #3a2c20; }
+      #fill { width: 0; height: 100%; background: #c8553d; }
+      #warning { position: fixed; left: 0; right: 0; top: 0; font: 14px sans-serif; text-align: center; display: none; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"><canvas id="unity-canvas" width=1440 height=810 tabindex="-1"></canvas></div>
+    <div id="loading"><div>만석입니다!</div><div id="bar"><div id="fill"></div></div></div>
+    <div id="warning"></div>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      var aspect = 1440 / 810;
+
+      // Keeps the whole game on screen in any window: as wide as fits, never taller than the window.
+      // Sized in whole device pixels, so the picture Unity draws is never rescaled by the browser.
+      function fit() {
+        var dpr = window.devicePixelRatio || 1;
+        var width = Math.floor(Math.min(window.innerWidth, window.innerHeight * aspect) * dpr);
+        canvas.style.width = width / dpr + "px";
+        canvas.style.height = Math.round(width / aspect) / dpr + "px";
+      }
+      window.addEventListener("resize", fit);
+      fit();
+
+      // The game is played by keys: they go to the canvas from the start, and come back after a click elsewhere.
+      function focusGame() { if (document.activeElement !== canvas) canvas.focus({ preventScroll: true }); }
+      window.addEventListener("keydown", focusGame, true);
+      window.addEventListener("mousedown", focusGame, true);
+      window.addEventListener("focus", focusGame);
+
+      function unityShowBanner(msg, type) {
+        var banner = document.querySelector("#warning");
+        var div = document.createElement("div");
+        div.innerHTML = msg;
+        div.style = "padding: 10px; background: " + (type == "error" ? "red" : "yellow");
+        banner.appendChild(div);
+        banner.style.display = "block";
+        if (type != "error") setTimeout(function() {
+          banner.removeChild(div);
+          banner.style.display = banner.children.length ? "block" : "none";
+        }, 5000);
+      }
+
+      // Shown on the page: an embedded page (an iframe on a game portal) may not open alert boxes.
+      function failed(message) {
+        document.querySelector("#loading").style.display = "none";
+        unityShowBanner(String(message), "error");
+      }
+
+      var buildUrl = "Build";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/web-web3.data.unityweb",
+        frameworkUrl: buildUrl + "/web-web3.framework.js.unityweb",
+        codeUrl: buildUrl + "/web-web3.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "Yoon Studio",
+        productName: "만석입니다!",
+        productVersion: "0.1.0",
+        showBanner: unityShowBanner,
+      };
+
+      var script = document.createElement("script");
+      script.src = buildUrl + "/web-web3.loader.js";
+      script.onload = function() {
+        createUnityInstance(canvas, config, function(progress) {
+          document.querySelector("#fill").style.width = 100 * progress + "%";
+        }).then(function() {
+          document.querySelector("#loading").style.display = "none";
+          focusGame();
+        }).catch(failed);
+      };
+      script.onerror = function() { failed("게임 파일을 불러오지 못했습니다. 새로 고침해 주세요."); };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
