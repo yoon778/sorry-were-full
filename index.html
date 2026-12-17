@@ -63,9 +63,9 @@
       var buildUrl = "Build";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/web-web5.data.unityweb",
-        frameworkUrl: buildUrl + "/web-web5.framework.js.unityweb",
-        codeUrl: buildUrl + "/web-web5.wasm.unityweb",
+        dataUrl: buildUrl + "/web-web6.data.unityweb",
+        frameworkUrl: buildUrl + "/web-web6.framework.js.unityweb",
+        codeUrl: buildUrl + "/web-web6.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Yoon Studio",
         productName: "만석입니다!",
@@ -74,7 +74,7 @@
       };
 
       var script = document.createElement("script");
-      script.src = buildUrl + "/web-web5.loader.js";
+      script.src = buildUrl + "/web-web6.loader.js";
       script.onload = function() {
         createUnityInstance(canvas, config, function(progress) {
           document.querySelector("#fill").style.width = 100 * progress + "%";
